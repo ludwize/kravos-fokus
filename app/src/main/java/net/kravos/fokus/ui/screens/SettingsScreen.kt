@@ -113,7 +113,7 @@ fun SettingsScreen(pad: PaddingValues, release: Release?, onCheckUpdate: () -> U
             Card {
                 Toggle(
                     "Zaključaj podešavanja tokom strogih pravila",
-                    "Dok je strogo pravilo ili stroga sesija aktivna, ekrani „Info o aplikaciji” i pristupačnost za Kravos Fokus se odmah zatvaraju, pa ne možeš da ga isključiš ili deinstaliraš. Na Androidu ništa nije neprobojno (npr. safe mode), ali ovo je dovoljno trenja.",
+                    "Dok je strogo pravilo ili stroga sesija aktivna, ekrani „Info o aplikaciji” i pristupačnost za Fokus se odmah zatvaraju, pa ne možeš da ga isključiš ili deinstaliraš. Na Androidu ništa nije neprobojno (npr. safe mode), ali ovo je dovoljno trenja.",
                     protect,
                 ) { protect = it; app.prefs.protectUninstall = it }
             }
@@ -166,7 +166,7 @@ fun SettingsScreen(pad: PaddingValues, release: Release?, onCheckUpdate: () -> U
         }
         item {
             Text(
-                "Kravos Fokus · sve ostaje na telefonu, bez naloga i bez reklama.",
+                "Fokus · sve ostaje na telefonu, bez naloga i bez reklama.",
                 Modifier.fillMaxWidth().padding(20.dp), fontSize = 12.sp, color = pal.dim, textAlign = TextAlign.Center,
             )
         }

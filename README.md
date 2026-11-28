@@ -1,4 +1,4 @@
-# Kravos Fokus
+# Fokus
 
 Personal, sideloaded digital-wellbeing app (ScreenZen / Opal / AppBlock / StayFree style), no ads, nothing leaves the phone.
 

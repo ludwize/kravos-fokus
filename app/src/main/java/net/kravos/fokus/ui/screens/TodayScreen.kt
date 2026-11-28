@@ -81,7 +81,7 @@ fun TodayScreen(pad: PaddingValues) {
         if (!perms.essentials) {
             item {
                 Card {
-                    Text("Podesi Kravos Fokus", style = MaterialTheme.typography.titleMedium)
+                    Text("Podesi Fokus", style = MaterialTheme.typography.titleMedium)
                     Text("Dve dozvole i spreman si. Ništa ne napušta telefon.", fontSize = 13.sp, color = pal.dim)
                     Spacer(Modifier.height(6.dp))
                     PermissionSteps(perms, showDone = true)

@@ -133,7 +133,7 @@ class GuardService : AccessibilityService() {
     }
 
     private fun blockShortsApp(pkg: String) {
-        block(pkg, Block(Kind.SHORTS, "TikTok je blokiran", "Kratki video feedovi su isključeni u Kravos Fokusu.", true, "shorts", null, null))
+        block(pkg, Block(Kind.SHORTS, "TikTok je blokiran", "Kratki video feedovi su isključeni u Fokusu.", true, "shorts", null, null))
     }
 
     private fun checkShorts(target: ShortsTarget) {
@@ -161,7 +161,10 @@ class GuardService : AccessibilityService() {
         val today = if (app.usage.hasAccess()) app.usage.todaySnapshot(60_000).second else null
         if (!Engine.strictActive(prefs.rules.value, prefs.session.value, today, prefs, now)) return
         val root = runCatching { rootInActiveWindow }.getOrNull() ?: return
-        val hit = runCatching { root.findAccessibilityNodeInfosByText("Kravos Fokus") }.getOrNull().orEmpty().isNotEmpty()
+        // "Fokus" is a short word, so require a node whose whole text is our app name (or the guard's label)
+        val names = setOf(getString(net.kravos.fokus.R.string.app_name), getString(net.kravos.fokus.R.string.guard_label))
+        val hit = runCatching { root.findAccessibilityNodeInfosByText(names.first()) }.getOrNull().orEmpty()
+            .any { it.text?.toString()?.trim() in names }
         if (hit) {
             lastProtectAt = now
             main.post {
