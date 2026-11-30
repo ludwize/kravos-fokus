@@ -22,6 +22,8 @@ shot 26-app-picker
 shot 30-block-schedule
 tapped Zatvori
 shot 31-after-close
+shot 32-session-running
+shot 33-session-capped
 shot 40-focus
 tapped Započni 25 min
 shot 41-focus-running

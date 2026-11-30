@@ -2,6 +2,6 @@ Starting: Intent { cmp=net.kravos.fokus/.ui.MainActivity (has extras) }
 Status: ok
 LaunchState: COLD
 Activity: net.kravos.fokus/.ui.MainActivity
-TotalTime: 1055
-WaitTime: 1082
+TotalTime: 1011
+WaitTime: 1019
 Complete
