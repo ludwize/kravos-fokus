@@ -8,7 +8,7 @@ import net.kravos.fokus.data.fmtMin
 import net.kravos.fokus.data.hm
 import java.util.Calendar
 
-enum class Kind { SESSION, SCHEDULE, TIME, OPENS, SHORTS }
+enum class Kind { SESSION, SCHEDULE, TIME, OPENS, SESSION_CAP, SHORTS }
 
 /** Why an app is blocked right now. [grantKey] is what a soft "još 5 minuta" unlocks. */
 data class Block(
@@ -36,6 +36,8 @@ object Engine {
         prefs: Prefs,
         usedMs: (Rule) -> Long,
         now: Long = System.currentTimeMillis(),
+        /** How long the current uninterrupted visit to the group has lasted. */
+        sessionMs: (Rule) -> Long = { 0L },
     ): Block? {
         val enabled = rules.filter { it.enabled && pkg in it.apps }
         if (enabled.isEmpty()) return null
@@ -75,6 +77,13 @@ object Engine {
                 found += Block(
                     Kind.OPENS, "${r.name}: iskorišćena sva otvaranja",
                     "Dozvoljeno je ${r.opensLimit} otvaranja dnevno.",
+                    r.strict, r.id, r, null,
+                )
+            }
+            if (r.sessionMin > 0 && sessionMs(r) >= r.sessionMin * 60_000L) {
+                found += Block(
+                    Kind.SESSION_CAP, "${r.name}: sesija je istekla",
+                    "Jedno korišćenje traje najviše ${fmtMin(r.sessionMin)}. Napravi pauzu, pa otvori ponovo ako ti stvarno treba.",
                     r.strict, r.id, r, null,
                 )
             }

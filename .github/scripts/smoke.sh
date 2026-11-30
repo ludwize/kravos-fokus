@@ -95,6 +95,13 @@ open_app com.google.android.deskclock 6
 shot 30-block-schedule
 tap_text "Zatvori"; sleep 3; shot 31-after-close
 
+# session cap: "Kratka sesija" allows 1 minute of Messages in one go
+open_app com.google.android.apps.messaging 20
+shot 32-session-running
+sleep 50
+shot 33-session-capped
+home
+
 adb shell am start -n $PKG/.ui.MainActivity --es tab FOCUS >/dev/null; sleep 4
 shot 40-focus
 scroll; tap_text "Započni 25 min"; sleep 4; shot 41-focus-running

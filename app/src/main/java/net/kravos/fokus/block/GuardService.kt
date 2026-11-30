@@ -37,6 +37,8 @@ class GuardService : AccessibilityService() {
     private var lastShortsAction = 0L
     private var lastProtectAt = 0L
     private var dayKey = Day.key()
+    /** Start of the current uninterrupted visit to each group (rule id -> epoch ms). */
+    private val groupSince = HashMap<String, Long>()
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -79,6 +81,12 @@ class GuardService : AccessibilityService() {
         val prev = fgPkg
         fgPkg = pkg
         fgSince = System.currentTimeMillis()
+        // leaving a group (home screen, block page or another app) ends its session
+        val now = System.currentTimeMillis()
+        for (r in app.prefs.rules.value) {
+            if (pkg in r.apps) { if (prev == null || prev !in r.apps || r.id !in groupSince) groupSince[r.id] = now }
+            else groupSince.remove(r.id)
+        }
         if (pkg in app.apps.launchers()) return
         // count group opens: entering a group's app from outside that group
         for (r in app.prefs.rules.value) {
@@ -104,7 +112,8 @@ class GuardService : AccessibilityService() {
             val live = if (pkg in r.apps && fgPkg == pkg) now - maxOf(at, fgSince) else 0L
             base + maxOf(0L, live)
         }
-        val b = Engine.check(pkg, rules, prefs.session.value, prefs, used, now)
+        val sess: (Rule) -> Long = { r -> if (pkg in r.apps) now - groupSince.getOrPut(r.id) { now } else 0L }
+        val b = Engine.check(pkg, rules, prefs.session.value, prefs, used, now, sess)
         if (b != null) {
             block(pkg, b)
             return
@@ -181,6 +190,7 @@ class GuardService : AccessibilityService() {
                 val pm = getSystemService(PowerManager::class.java)
                 val p = fgPkg
                 if (pm.isInteractive && p != null) evaluate(p, fresh = false)
+                else if (!pm.isInteractive) groupSince.clear() // screen off ends every session
             } catch (t: Throwable) {
                 Log.w(UsageEngine.TAG, "tick failed", t)
             }

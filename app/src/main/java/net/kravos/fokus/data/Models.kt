@@ -92,6 +92,8 @@ data class Rule(
     val limitMin: Int = 0,
     /** Daily opens limit for the whole group. 0 = none. */
     val opensLimit: Int = 0,
+    /** Longest single continuous use of the group, minutes. 0 = none. */
+    val sessionMin: Int = 0,
     val windows: List<TimeWindow> = emptyList(),
     val strict: Boolean = false,
     val enabled: Boolean = true,
@@ -104,6 +106,7 @@ data class Rule(
         val parts = mutableListOf<String>()
         if (limitMin > 0) parts += "${fmtMin(limitMin)} dnevno"
         if (opensLimit > 0) parts += "$opensLimit otvaranja"
+        if (sessionMin > 0) parts += "sesija do ${fmtMin(sessionMin)}"
         if (windows.isNotEmpty()) parts += if (windows.size == 1) windows[0].label() else "${windows.size} rasporeda"
         if (parts.isEmpty()) parts += "Samo praćenje"
         return parts.joinToString(" · ")
@@ -112,7 +115,7 @@ data class Rule(
     fun toJson(): JSONObject = JSONObject()
         .put("id", id).put("name", name)
         .put("apps", JSONArray(apps))
-        .put("limit", limitMin).put("opens", opensLimit)
+        .put("limit", limitMin).put("opens", opensLimit).put("sess", sessionMin)
         .put("win", JSONArray(windows.map { it.toJson() }))
         .put("strict", strict).put("on", enabled).put("created", createdAt)
         .also { o -> pending?.let { o.put("pending", it.toJson()); o.put("pendingDay", pendingDay) } }
@@ -124,6 +127,7 @@ data class Rule(
             apps = o.optJSONArray("apps")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
             limitMin = o.optInt("limit"),
             opensLimit = o.optInt("opens"),
+            sessionMin = o.optInt("sess"),
             windows = o.optJSONArray("win")?.let { a -> (0 until a.length()).map { TimeWindow.fromJson(a.getJSONObject(it)) } } ?: emptyList(),
             strict = o.optBoolean("strict"),
             enabled = o.optBoolean("on", true),

@@ -170,6 +170,7 @@ fun RulesScreen(pad: PaddingValues) {
 
 private val LIMITS = listOf(0, 15, 30, 45, 60, 90, 120, 180)
 private val OPENS = listOf(0, 5, 10, 15, 20, 30, 50)
+private val SESSIONS = listOf(0, 5, 10, 15, 20, 30)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -326,6 +327,18 @@ fun RuleEditScreen(route: Route.RuleEdit, pad: PaddingValues) {
             Card {
                 Choice(OPENS, rule.opensLimit, { if (it == 0) "Bez" else "$it" }) { rule = rule.copy(opensLimit = it) }
                 Stepper(if (rule.opensLimit == 0) "Bez limita" else "${rule.opensLimit} otvaranja", 1) { d -> rule = rule.copy(opensLimit = (rule.opensLimit + d).coerceIn(0, 500)) }
+            }
+        }
+
+        item { SectionTitle("Najduža sesija") }
+        item {
+            Card {
+                Choice(SESSIONS, rule.sessionMin, { if (it == 0) "Bez" else fmtMin(it) }) { rule = rule.copy(sessionMin = it) }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Koliko najduže može da traje jedno korišćenje ovih aplikacija u komadu. Kad istekne, iskače ekran blokade. Možeš ponovo da otvoriš, ali to se računa kao novo otvaranje.",
+                    fontSize = 12.sp, color = pal.dim,
+                )
             }
         }
 

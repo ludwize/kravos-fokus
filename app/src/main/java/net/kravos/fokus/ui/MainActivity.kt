@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
         val past = System.currentTimeMillis() - 60 * 60_000L // created an hour ago, so it's past the edit grace period
         app.prefs.upsert(Rule(name = "Test blokada", apps = clock, windows = listOf(TimeWindow(ALL_DAYS, 0, 0)), createdAt = past))
         app.prefs.upsert(Rule(name = "Društvene", apps = contacts, limitMin = 30, opensLimit = 15, strict = true, createdAt = past))
+        app.prefs.upsert(Rule(name = "Kratka sesija", apps = listOf("com.google.android.apps.messaging"), sessionMin = 1, createdAt = past))
         app.prefs.setShorts(ShortsTarget.YOUTUBE, true)
     }
 
